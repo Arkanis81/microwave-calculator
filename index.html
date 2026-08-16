@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microwave Power &amp; Time Converter</title>
+<style>
+  :root{
+    --bg-1:#f6f4ef;
+    --bg-2:#eef0f4;
+    --card:#ffffff;
+    --ink:#232323;
+    --ink-soft:#6b6f76;
+    --accent:#c0562c;
+    --accent-soft:#f2e3d8;
+    --line:#e7e4dd;
+    --good:#3a7d5c;
+    --good-bg:#e9f3ee;
+    --radius:16px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg-1:#1b1a18;
+      --bg-2:#17181a;
+      --card:#242320;
+      --ink:#f0eee9;
+      --ink-soft:#a8a49c;
+      --accent:#e08a58;
+      --accent-soft:#3a2c22;
+      --line:#3a372f;
+      --good:#7fc9a2;
+      --good-bg:#1f3a2d;
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(160deg, var(--bg-1), var(--bg-2));
+    color:var(--ink);
+    display:flex;
+    justify-content:center;
+    padding:32px 16px 60px;
+  }
+  .wrap{
+    width:100%;
+    max-width:560px;
+    display:flex;
+    flex-direction:column;
+    gap:20px;
+  }
+  h1{
+    font-size:1.5rem;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .sub{
+    color:var(--ink-soft);
+    font-size:0.92rem;
+    margin:0 0 4px;
+    line-height:1.4;
+  }
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 22px 24px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.04);
+  }
+  .row{
+    margin-bottom:18px;
+  }
+  .row:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:0.82rem;
+    font-weight:600;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+    margin-bottom:8px;
+  }
+  .field-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .input-group{
+    display:flex;
+    align-items:center;
+    background:var(--bg-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:6px 12px;
+    gap:6px;
+  }
+  .input-group input{
+    width:70px;
+    border:none;
+    background:transparent;
+    color:var(--ink);
+    font-size:1.05rem;
+    font-weight:600;
+    outline:none;
+  }
+  .input-group span{
+    color:var(--ink-soft);
+    font-size:0.9rem;
+  }
+  .time-group{
+    display:flex;
+    gap:8px;
+  }
+  .presets{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+  }
+  .presets button{
+    border:1px solid var(--line);
+    background:var(--bg-2);
+    color:var(--ink-soft);
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:0.78rem;
+    cursor:pointer;
+    transition:all 0.12s ease;
+  }
+  .presets button:hover{
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .presets button.active{
+    background:var(--accent-soft);
+    border-color:var(--accent);
+    color:var(--accent);
+    font-weight:600;
+  }
+  .result-card{
+    background:linear-gradient(135deg, var(--accent-soft), var(--card));
+    border:1px solid var(--accent-soft);
+    border-radius:var(--radius);
+    padding:26px 22px;
+    text-align:center;
+  }
+  .result-time{
+    font-size:3rem;
+    font-weight:700;
+    color:var(--accent);
+    letter-spacing:-0.02em;
+    line-height:1;
+  }
+  .result-label{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    margin-top:6px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+  }
+  .result-detail{
+    margin-top:14px;
+    font-size:0.92rem;
+    color:var(--ink);
+    line-height:1.5;
+  }
+  .badge{
+    display:inline-block;
+    background:var(--good-bg);
+    color:var(--good);
+    font-size:0.78rem;
+    font-weight:600;
+    padding:3px 10px;
+    border-radius:20px;
+    margin-top:10px;
+  }
+  .advice{
+    font-size:0.85rem;
+    color:var(--ink-soft);
+    line-height:1.55;
+    margin-top:16px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+  }
+  .advice strong{color:var(--ink);}
+  table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:0.88rem;
+  }
+  th, td{
+    text-align:left;
+    padding:9px 6px;
+    border-bottom:1px solid var(--line);
+  }
+  th{
+    color:var(--ink-soft);
+    font-weight:600;
+    font-size:0.75rem;
+    text-transform:uppercase;
+    letter-spacing:0.03em;
+  }
+  td.num, th.num{text-align:right;}
+  .highlight-row td{
+    color:var(--accent);
+    font-weight:600;
+  }
+  .card h2{
+    font-size:1rem;
+    margin:0 0 4px;
+  }
+  .card .table-note{
+    color:var(--ink-soft);
+    font-size:0.82rem;
+    margin:0 0 14px;
+  }
+  footer{
+    text-align:center;
+    color:var(--ink-soft);
+    font-size:0.75rem;
+    margin-top:4px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <h1>Microwave Power &amp; Time Converter</h1>
+    <p class="sub">Recipes and package instructions often assume 1000W+ microwaves. Enter what the recipe says and your microwave's wattage to get an adjusted cook time.</p>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <label for="recipePower">Recipe / package assumes</label>
+      <div class="field-line">
+        <div class="input-group">
+          <input type="number" id="recipePower" value="1000" min="1" step="10">
+          <span>W</span>
+        </div>
+      </div>
+      <div class="presets" id="powerPresets">
+        <button data-power="800">800W</button>
+        <button data-power="900">900W</button>
+        <button data-power="1000" class="active">1000W</button>
+        <button data-power="1100">1100W</button>
+        <button data-power="1200">1200W</button>
+        <button data-power="1500">1500W</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="minutes">Recipe cook time</label>
+      <div class="field-line">
+        <div class="input-group">
+          <input type="number" id="minutes" value="1" min="0">
+          <span>min</span>
+        </div>
+        <div class="input-group">
+          <input type="number" id="seconds" value="0" min="0" max="59">
+          <span>sec</span>
+        </div>
+      </div>
+      <div class="presets" id="timePresets">
+        <button data-secs="30">30s</button>
+        <button data-secs="60">1m</button>
+        <button data-secs="90">1m30</button>
+        <button data-secs="120">2m</button>
+        <button data-secs="180">3m</button>
+        <button data-secs="300">5m</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label for="myPower">Your microwave</label>
+      <div class="field-line">
+        <div class="input-group">
+          <input type="number" id="myPower" value="700" min="1" step="10">
+          <span>W</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="result-card">
+    <div class="result-time" id="resultTime">1:26</div>
+    <div class="result-label">Adjusted cook time — full power</div>
+    <div class="result-detail" id="resultDetail"></div>
+    <div class="badge" id="badge"></div>
+  </div>
+
+  <div class="card">
+    <div class="advice" id="advice" style="border-top:none; margin-top:0; padding-top:0;"></div>
+  </div>
+
+  <div class="card table-card">
+    <h2>Quick reference</h2>
+    <p class="table-note">How other common wattages convert to <strong id="refPowerLabel">700W</strong> (multiply the recipe's stated time by the factor shown).</p>
+    <table>
+      <thead>
+        <tr><th>If recipe says</th><th class="num">Factor</th><th class="num">1&nbsp;min becomes</th></tr>
+      </thead>
+      <tbody id="refBody"></tbody>
+    </table>
+  </div>
+
+  <footer>Wattage-based conversion is a standard approximation (time scales inversely with power) — not an exact physical law, see note above.</footer>
+</div>
+
+<script>
+  const recipePowerEl = document.getElementById('recipePower');
+  const myPowerEl = document.getElementById('myPower');
+  const minutesEl = document.getElementById('minutes');
+  const secondsEl = document.getElementById('seconds');
+  const resultTimeEl = document.getElementById('resultTime');
+  const resultDetailEl = document.getElementById('resultDetail');
+  const badgeEl = document.getElementById('badge');
+  const adviceEl = document.getElementById('advice');
+  const refBody = document.getElementById('refBody');
+  const refPowerLabel = document.getElementById('refPowerLabel');
+  const powerPresets = document.getElementById('powerPresets');
+  const timePresets = document.getElementById('timePresets');
+
+  function fmt(totalSeconds){
+    const m = Math.floor(totalSeconds/60);
+    const s = Math.round(totalSeconds%60);
+    return m + ':' + String(s).padStart(2,'0');
+  }
+
+  function clampInputs(){
+    if(+recipePowerEl.value < 1) recipePowerEl.value = 1;
+    if(+myPowerEl.value < 1) myPowerEl.value = 1;
+    if(+minutesEl.value < 0) minutesEl.value = 0;
+    let secs = +secondsEl.value;
+    if(secs < 0) secondsEl.value = 0;
+  }
+
+  function calc(){
+    clampInputs();
+    const recipePower = +recipePowerEl.value || 1;
+    const myPower = +myPowerEl.value || 1;
+    const totalRecipeSeconds = (+minutesEl.value || 0) * 60 + (+secondsEl.value || 0);
+
+    const ratio = recipePower / myPower;
+    const adjustedSeconds = totalRecipeSeconds * ratio;
+
+    resultTimeEl.textContent = fmt(adjustedSeconds);
+
+    const pctDiff = (ratio - 1) * 100;
+    let detail, badgeText, badgeShow = true;
+
+    if (Math.abs(pctDiff) < 1) {
+      detail = "Your microwave's power matches the recipe — no adjustment needed.";
+      badgeShow = false;
+    } else if (ratio > 1) {
+      detail = `Your microwave is weaker, so cook <strong>${pctDiff.toFixed(0)}% longer</strong> than the recipe states, at full power (100%).`;
+      badgeText = `+${fmt(adjustedSeconds - totalRecipeSeconds)} longer`;
+    } else {
+      detail = `Your microwave is stronger, so this will be done <strong>${Math.abs(pctDiff).toFixed(0)}% sooner</strong> than the recipe states.`;
+      badgeText = `−${fmt(totalRecipeSeconds - adjustedSeconds)} shorter`;
+    }
+    resultDetailEl.innerHTML = detail;
+    badgeEl.style.display = badgeShow ? 'inline-block' : 'none';
+    if (badgeShow) badgeEl.textContent = badgeText;
+
+    // Advice block
+    let extra = '';
+    if (ratio > 1) {
+      extra = `<strong>Tip:</strong> run at full power and start checking a little before ${fmt(adjustedSeconds)} — stir or rotate halfway through for even heating.`;
+    } else if (ratio < 1) {
+      const levelPct = Math.round((recipePower / myPower) * 100);
+      extra = `<strong>Tip:</strong> you can also skip the time change and instead set your microwave's power level to about <strong>${levelPct}%</strong> (many microwaves have a "Power Level" button, roughly level ${Math.max(1, Math.round(levelPct/10))} of 10) and cook for the recipe's original time.`;
+    }
+    adviceEl.innerHTML = `${extra ? extra + ' ' : ''}This time-scaling method (time × recipe watts ÷ your watts) is the standard rule of thumb, but it's an approximation — actual heating also depends on food density, water/fat/sugar content, portion size, and your oven's cavity size, so treat the result as a starting point and check doneness rather than trusting it blindly, especially for popcorn, eggs, or anything that can scorch or overheat quickly.`;
+
+    // Reference table relative to "myPower"
+    refPowerLabel.textContent = myPower + 'W';
+    const commonWattages = [600, 700, 800, 900, 1000, 1100, 1200, 1500].filter(w => w !== myPower);
+    refBody.innerHTML = '';
+    commonWattages.forEach(w => {
+      const factor = w / myPower;
+      const oneMin = fmt(60 * factor);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${w}W</td><td class="num">×${factor.toFixed(2)}</td><td class="num">${oneMin}</td>`;
+      refBody.appendChild(tr);
+    });
+  }
+
+  [recipePowerEl, myPowerEl, minutesEl, secondsEl].forEach(el => {
+    el.addEventListener('input', calc);
+  });
+
+  powerPresets.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    recipePowerEl.value = e.target.dataset.power;
+    [...powerPresets.children].forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    calc();
+  });
+
+  timePresets.addEventListener('click', (e) => {
+    if (e.target.tagName !== 'BUTTON') return;
+    const secs = +e.target.dataset.secs;
+    minutesEl.value = Math.floor(secs/60);
+    secondsEl.value = secs % 60;
+    [...timePresets.children].forEach(b => b.classList.remove('active'));
+    e.target.classList.add('active');
+    calc();
+  });
+
+  calc();
+</script>
+</body>
+</html>
